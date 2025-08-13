@@ -1,0 +1,70 @@
+name: 'Jira GitHub Sync'
+description: 'Synchronize GitHub issues with Jira - create Jira issues from GitHub issues or close Jira issues'
+author: 'merxxxury'
+
+branding:
+  icon: 'link-2'
+  color: 'blue'
+
+inputs:
+  # Required inputs
+  jira-domain:
+    description: 'Jira domain (e.g., company.atlassian.net)'
+    required: true
+  jira-email:
+    description: 'Jira user email address'
+    required: true
+  jira-api-token:
+    description: 'Jira API token for authentication'
+    required: true
+  action-type:
+    description: 'Action to perform: "open_issue" or "close_issue"'
+    required: true
+    default: 'open_issue'
+  
+  # Inputs for opening issues
+  jira-project-key:
+    description: 'Jira project key (required for open_issue action)'
+    required: false
+  github-issue-title:
+    description: 'GitHub issue title (required for open_issue action)'
+    required: false
+  github-issue-body:
+    description: 'GitHub issue body (optional for open_issue action)'
+    required: false
+  github-issue-url:
+    description: 'GitHub issue URL (optional for open_issue action)'
+    required: false
+  jira-issue-type:
+    description: 'Jira issue type (optional for open_issue action)'
+    required: false
+    default: 'Bug'
+  
+  # Inputs for closing issues
+  jira-issue-key:
+    description: 'Jira issue key to close (required for close_issue action)'
+    required: false
+  jira-closed-status-name:
+    description: 'Jira status name for closing issue (optional for close_issue action)'
+    required: false
+    default: 'Done'
+
+outputs:
+  result:
+    description: 'Result of the synchronization action'
+
+runs:
+  using: 'docker'
+  image: 'Dockerfile'
+  env:
+    JIRA_DOMAIN: ${{ inputs.jira-domain }}
+    JIRA_EMAIL: ${{ inputs.jira-email }}
+    JIRA_API_TOKEN: ${{ inputs.jira-api-token }}
+    ACTION_TYPE: ${{ inputs.action-type }}
+    JIRA_PROJECT_KEY: ${{ inputs.jira-project-key }}
+    GITHUB_ISSUE_TITLE: ${{ inputs.github-issue-title }}
+    GITHUB_ISSUE_BODY: ${{ inputs.github-issue-body }}
+    GITHUB_ISSUE_URL: ${{ inputs.github-issue-url }}
+    JIRA_ISSUE_TYPE: ${{ inputs.jira-issue-type }}
+    JIRA_ISSUE_KEY: ${{ inputs.jira-issue-key }}
+    JIRA_CLOSED_STATUS_NAME: ${{ inputs.jira-closed-status-name }}
