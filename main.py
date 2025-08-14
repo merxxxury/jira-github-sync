@@ -3,7 +3,6 @@
 import os
 import sys
 from requests.auth import HTTPBasicAuth
-from dotenv import load_dotenv
 
 from sync_close_issue import sync_close_issue
 from sync_open_issue import sync_open_issue
@@ -19,9 +18,6 @@ class MissingEnvironmentVariableError(JiraActionError):
     """Raised when required environment variable is missing"""
 
     pass
-
-
-load_dotenv()
 
 
 def get_required_env_var(var_name: str) -> str:
