@@ -50,6 +50,8 @@ inputs:
     default: 'Done'
 
 outputs:
+  jira-issue-key:
+    description: 'The Jira issue key that was created or processed'
   result:
     description: 'Result of the synchronization action'
 

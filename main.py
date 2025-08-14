@@ -3,7 +3,6 @@
 import os
 import sys
 from requests.auth import HTTPBasicAuth
-from dotenv import load_dotenv
 
 from sync_close_issue import sync_close_issue
 from sync_open_issue import sync_open_issue
@@ -21,7 +20,14 @@ class MissingEnvironmentVariableError(JiraActionError):
     pass
 
 
-load_dotenv()
+def set_github_output(name: str, value: str):
+    """Set GitHub Action output"""
+    github_output = os.getenv("GITHUB_OUTPUT")
+    if github_output:
+        with open(github_output, "a") as f:
+            f.write(f"{name}={value}\n")
+    else:
+        print(f"::set-output name={name}::{value}")
 
 
 def get_required_env_var(var_name: str) -> str:
@@ -58,8 +64,11 @@ def main():
         auth = HTTPBasicAuth(email, api_token)
 
         # Execute based on action type
+        issue_key = None
         if action_type == "open_issue":
-            execute_open_issue(domain, auth)
+            issue_key = execute_open_issue(domain, auth)
+            if issue_key:
+                set_github_output("jira-issue-key", issue_key)
         elif action_type == "close_issue":
             execute_close_issue(domain, auth)
 
@@ -76,7 +85,7 @@ def main():
         sys.exit(1)
 
 
-def execute_open_issue(domain: str, auth: HTTPBasicAuth):
+def execute_open_issue(domain: str, auth: HTTPBasicAuth) -> str:
     """Execute open issue action"""
     try:
         # Get required variables for opening issue
@@ -88,7 +97,7 @@ def execute_open_issue(domain: str, auth: HTTPBasicAuth):
         github_issue_body = get_optional_env_var("GITHUB_ISSUE_BODY")
         github_issue_url = get_optional_env_var("GITHUB_ISSUE_URL")
 
-        sync_open_issue(
+        return sync_open_issue(
             domain=domain,
             auth=auth,
             jira_project_key=jira_project_key,
